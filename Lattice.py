@@ -104,7 +104,7 @@ def graph_finalizer(coords: np.ndarray,
             G.add_edge(uniq, n, vector = v, dist = np.linalg.norm(v),en_dif = dE)
     return G
     
-def Lattice(L: list = [1,1,1],
+def Lattice_Head(L: list = [1,1,1],
             B: list = [1,1,1],
             noise: float=0.0,
             a: float = 1,

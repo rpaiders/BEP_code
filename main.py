@@ -19,7 +19,10 @@ T = 300 # K (temperature)
 a = 1 #unit distance between two nodes (nm)
 q = 1 #unit charge
 pi = math.pi
-
+denum = 4*Lamda*k_B*T
+prefac = np.sqrt(pi/(k_B*T*Lamda))/planck
+F = np.array([-1.00,0,0])
+F = F * 700**2 * 1E-7
 #
 L = [8,8,8]
 B = L
@@ -35,4 +38,13 @@ G = Lat.Lattice_Head(L = L,
                 seed = 12345)
 
 goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
-KMC_hom(G, goal = goal)
+KMC_head(G,initial = (0,0,0), goal = goal,
+         seed = 98765,
+         Lamda = Lamda,
+         J_0 = J_0,
+         a = a,
+         q = q,
+         F = F,
+         prefac = prefac,
+         denum = denum)
+

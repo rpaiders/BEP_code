@@ -1,6 +1,4 @@
 import numpy as np
-import math
-import networkx as nx
 
 # Default model parameters used by marcus_rate.
 en_dis = 0.0 #in eV typically in (0, 0.19)
@@ -11,15 +9,16 @@ planck = 6.582119569e-16 # eV*s (Plancks constant)
 T = 300 # K (temperature)
 a = 1 #unit distance between two nodes (nm)
 q = 1 #unit charge
-pi = math.pi
+pi = np.pi
 denum = 4*Lamda*k_B*T
 prefac = np.sqrt(pi/(k_B*T*Lamda))/planck
 F = np.array([-1.00,0,0])
 F = F * 700**2 * 1E-7
 
-def marcus_rate(G, edge):
+def marcus_rate(G, edge, J_0, a, Lamda, q, F, prefac, denum):
     """ 
     edge needs to be tuple of two 3-tuples, first tuple correspondingto the start node
+    
     """
     v = G.edges[edge]["vector"]
     #print(v)
@@ -32,7 +31,7 @@ def marcus_rate(G, edge):
      
     return J*prefac*np.exp((-1)*enum**2/denum)
     
-def rates(G, start):
+def rates(G, start, J_0, a, Lamda, q, F, prefac, denum):
     # print("start")
     # print(start)
     neighbours = list(G.neighbors(start))
@@ -41,14 +40,36 @@ def rates(G, start):
     W = np.zeros(nr_neigh)
     for ind, n in enumerate(neighbours):
         # print(n)
-        W[ind] = marcus_rate(G, (start, n))
+        W[ind] = marcus_rate(
+            G,
+            (start, n),
+            J_0=J_0,
+            a=a,
+            Lamda=Lamda,
+            q=q,
+            F=F,
+            prefac=prefac,
+            denum=denum,
+        )
         # print(W[ind])
         # print(G.edges[(start, n)]["vector"])
 
         
     return W, neighbours
              
-def KMC_hom(G, initial: tuple = (0,0,0), goal: list = [(0,0,0)], seed: int = 12345):
+def KMC_hom(
+    G,
+    initial: tuple = (0,0,0),
+    goal: list = [(0,0,0)],
+    seed: int = 12345,
+    J_0: float = J_0,
+    a: float = a,
+    Lamda: float = Lamda,
+    q: float = q,
+    F: np.ndarray = F,
+    prefac: float = prefac,
+    denum: float = denum,
+):
     assert not initial in goal, "Initial node inside the goal or goal not provided"
     
     t = 0
@@ -56,7 +77,17 @@ def KMC_hom(G, initial: tuple = (0,0,0), goal: list = [(0,0,0)], seed: int = 123
     path = [occupied]
     kmc_rand = np.random.default_rng(seed)#seed
     while (occupied not in goal):
-        w, n = rates(G, occupied)  
+        w, n = rates(
+            G,
+            occupied,
+            J_0=J_0,
+            a=a,
+            Lamda=Lamda,
+            q=q,
+            F=F,
+            prefac=prefac,
+            denum=denum,
+        )  
         #print(w)
         w_sum = np.sum(w)
         
@@ -79,9 +110,31 @@ def KMC_hom(G, initial: tuple = (0,0,0), goal: list = [(0,0,0)], seed: int = 123
     return path, t
 
 def KMC_head(G,
-             initial: tuple = (0,0,0),
-             goal: list = [(0,0,0)],
-             seed: int = 12345,
-             en_dis: float = 0.0,
-             ):
-    print("HEE")
+            initial: tuple = (0,0,0),
+            goal: list = [(0,0,0)],
+            seed: int = 12345,
+            Lamda: float = Lamda,
+            J_0: float = J_0,
+            a: float = a,
+            q: float = q,
+            F: np.ndarray = F,
+            prefac: float = prefac,
+            denum: float = denum,
+            ):
+    """this could potentially have a function for F as a parameter that lets KMC use it
+    """
+    F = np.asarray(F, dtype=float)
+
+    return KMC_hom(
+        G,
+        initial=initial,
+        goal=goal,
+        seed=seed,
+        J_0=J_0,
+        a=a,
+        Lamda=Lamda,
+        q=q,
+        F=F,
+        prefac=prefac,
+        denum=denum,
+    )
