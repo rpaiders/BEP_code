@@ -109,5 +109,3 @@ def graph_finalizer(coords: np.ndarray,
             G.add_edge(uniq, n, vector = v, dist = np.linalg.norm(v),en_dif = dE)
     return G
     
-
-

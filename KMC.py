@@ -6,6 +6,8 @@ import numpy as np
 #from torch import P, Graph
 import time
 import math
+import AI_generated_plots_ect as ai_plots
+import Lattice as lat
 
 
 def marcus_rate(G, edge):
