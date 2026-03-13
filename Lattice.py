@@ -1,14 +1,9 @@
-from ast import Global
 import networkx as nx
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D 
 import numpy as np
-#from torch import P, Graph
-import time
-import math
 
 def make_lattice(L: list = [1,1,1],
                  noise: float=0.0,
+                 en_dis: float = 0,
                  seed: int = 12345):
     # L -size of the lattice in each dimension
     # conn_range - number of steps each nodes edges can reach in each dimension
@@ -109,3 +104,17 @@ def graph_finalizer(coords: np.ndarray,
             G.add_edge(uniq, n, vector = v, dist = np.linalg.norm(v),en_dif = dE)
     return G
     
+def Lattice(L: list = [1,1,1],
+            B: list = [1,1,1],
+            noise: float=0.0,
+            a: float = 1,
+            en_dis: float = 0.0,
+            PBC: bool = True,
+            seed: int = 12345): #typically in (0, 0.19)):
+    assert PBC, "For now there is only an implimetation with the PBC"
+    assert a == 1, "For now the unit distance \"a\" between molecules is always assumed to be 1"
+
+    X, Y, Z, E, _ =  make_lattice(L, noise = noise, en_dis = en_dis, seed=seed)
+    coords, indices = radix_storage(X,Y,Z)
+    G = graph_finalizer(coords, indices, E, B, True, 1.5)
+    return G
