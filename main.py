@@ -26,12 +26,13 @@ B = L
 noise = 0 #by what fraction of the unit distance between nodes they are allowed to drift
 PBC = True
 
-G = Lat.Lattice(L = L, B = L, noise = noise, a = a, en_dis=en_dis, PBC =PBC, seed = 12345)
+G = Lat.Lattice_Head(L = L,
+                B = L,
+                noise = noise,
+                a = a,
+                en_dis=en_dis,
+                PBC =PBC,
+                seed = 12345)
 
-# (L: list = [1,1,1],
-#             B: list = [1,1,1],
-#             noise: float=0.0,
-#             seed: int = 12345,
-#             a: float = 1,
-#             en_dis: float = 0.0,
-#             PBC: bool = True)
+goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
+KMC_hom(G, goal = goal)

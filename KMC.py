@@ -1,5 +1,21 @@
 import numpy as np
+import math
+import networkx as nx
 
+# Default model parameters used by marcus_rate.
+en_dis = 0.0 #in eV typically in (0, 0.19)
+Lamda = 0.23  #eV (reorganization energy, assumed to be constant between all pairs)
+J_0 = 1.79e-4 #eV^2 already squared, (constant for exponential distance dependence)
+k_B = 8.617333e-5 # ev/K (Boltzman constant)
+planck = 6.582119569e-16 # eV*s (Plancks constant)
+T = 300 # K (temperature)
+a = 1 #unit distance between two nodes (nm)
+q = 1 #unit charge
+pi = math.pi
+denum = 4*Lamda*k_B*T
+prefac = np.sqrt(pi/(k_B*T*Lamda))/planck
+F = np.array([-1.00,0,0])
+F = F * 700**2 * 1E-7
 
 def marcus_rate(G, edge):
     """ 
@@ -32,7 +48,7 @@ def rates(G, start):
         
     return W, neighbours
              
-def KMC_hom(G, initial = (0,0,0), goal: list = [(0,0,0)], seed = 12345):
+def KMC_hom(G, initial: tuple = (0,0,0), goal: list = [(0,0,0)], seed: int = 12345):
     assert not initial in goal, "Initial node inside the goal or goal not provided"
     
     t = 0
@@ -61,3 +77,11 @@ def KMC_hom(G, initial = (0,0,0), goal: list = [(0,0,0)], seed = 12345):
     # print(en_dis)
     # print(w_sum)
     return path, t
+
+def KMC_head(G,
+             initial: tuple = (0,0,0),
+             goal: list = [(0,0,0)],
+             seed: int = 12345,
+             en_dis: float = 0.0,
+             ):
+    print("HEE")
