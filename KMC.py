@@ -103,7 +103,7 @@ def KMC_hom(
         
         occupied = n[n_index]
         path.append(occupied)
-        print(occupied)
+        #print(occupied)
       
     # print(en_dis)
     # print(w_sum)
