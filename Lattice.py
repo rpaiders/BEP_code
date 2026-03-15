@@ -103,11 +103,25 @@ def graph_finalizer(coords: np.ndarray,
             v = vectors[i]
             G.add_edge(uniq, n, vector = v, dist = np.linalg.norm(v),en_dif = dE)
     return G
+
+def reassign_graph_energies(G: nx.DiGraph, E1: np.ndarray) -> nx.DiGraph:
+    if E1.ndim != 3:
+        raise ValueError("E1 must be a 3D array with shape (Lx, Ly, Lz)")
+
+    for node in G.nodes:
+        i, j, k = node
+        G.nodes[node]["en"] = E1[i, j, k]
+
+    for u, v in G.edges:
+        G.edges[u, v]["en_dif"] = G.nodes[u]["en"] - G.nodes[v]["en"]
+
+    return G
     
 def Lattice_Head(L: list = [1,1,1],
             B: list = [1,1,1],
             noise: float=0.0,
             a: float = 1,
+            p: float = 1.5,
             en_dis: float = 0.0,
             PBC: bool = True,
             seed: int = 12345): #typically in (0, 0.19)):
