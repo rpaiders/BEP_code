@@ -140,7 +140,7 @@ def force_magnitude_experiment(KMC_runs: int = 1000, F_runs: int = 10, force_ste
 
     return time_all_runs, force_magnitudes
 
-times_energy, scales = energy_disorder_experiment(KMC_runs = 100, EN_runs = 1, en_steps = 5)
+times_energy, scales = energy_disorder_experiment(KMC_runs = 10, EN_runs = 1, en_steps = 5)
 
 #Average over the lists in times and plot against energy disorder
 avg_times_energy = np.mean(times_energy, axis=(0, 2))
