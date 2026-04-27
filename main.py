@@ -9,6 +9,7 @@ from mpl_toolkits.mplot3d import Axes3D
 import Lattice as Lat
 import AI_generated_plots_ect as AI_plots
 from KMC import *
+from KMC_Nhom import *
 
 ### MATERIAL CONSTANTS ###
 en_dis = 0.0 #in eV typically in (0, 0.19)
@@ -31,23 +32,23 @@ noise = 0 #by what fraction of the unit distance between nodes they are allowed 
 PBC = True
 
 G = Lat.Lattice_Head(L = L,
-                B = L,
+                Box = L,
                 noise = noise,
                 a = a,
                 en_dis=en_dis,
                 PBC =PBC,
                 seed = 12345)
 
-goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
-KMC_head(G,initial = (0,0,0), goal = goal,
-         seed = 98765,
-         Lamda = Lamda,
-         J_0 = J_0,
-         a = a,
-         q = q,
-         F = F,
-         prefac = prefac,
-         denum = denum)
+# goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
+# KMC_head(G,initial = (0,0,0), goal = goal,
+#          seed = 98765,
+#          Lamda = Lamda,
+#          J_0 = J_0,
+#          a = a,
+#          q = q,
+#          F = F,
+#          prefac = prefac,
+#          denum = denum)
 
 def save_experiment_csv(file_name: str, x_values: np.ndarray, times: np.ndarray, x_label: str):
     with open(file_name, mode = 'w', newline = '') as csv_file:
@@ -139,28 +140,29 @@ def force_magnitude_experiment(KMC_runs: int = 1000, F_runs: int = 10, force_ste
         save_experiment_csv(csv_file, force_magnitudes, time_all_runs, "force_magnitude")
 
     return time_all_runs, force_magnitudes
+# region Experiment Block
+# Experiment Block#########
+# times_energy, scales = energy_disorder_experiment(KMC_runs = 10, EN_runs = 1, en_steps = 5)
 
-times_energy, scales = energy_disorder_experiment(KMC_runs = 10, EN_runs = 1, en_steps = 5)
+# #Average over the lists in times and plot against energy disorder
+# avg_times_energy = np.mean(times_energy, axis=(0, 2))
+# sample_counts_energy = times_energy.shape[0] * times_energy.shape[2]
+# std_times_energy = np.std(times_energy, axis=(0, 2), ddof=1)
+# sem_times_energy = std_times_energy / np.sqrt(sample_counts_energy)
 
-#Average over the lists in times and plot against energy disorder
-avg_times_energy = np.mean(times_energy, axis=(0, 2))
-sample_counts_energy = times_energy.shape[0] * times_energy.shape[2]
-std_times_energy = np.std(times_energy, axis=(0, 2), ddof=1)
-sem_times_energy = std_times_energy / np.sqrt(sample_counts_energy)
-
-#Keep lower error bars strictly positive so they render correctly on a log axis.
-min_positive = np.finfo(float).tiny
-lower_errors_energy = np.minimum(sem_times_energy, np.maximum(avg_times_energy - min_positive, 0.0))
-upper_errors_energy = sem_times_energy
-print(times_energy)
-print(scales)
-plt.figure()
-plt.errorbar(scales, avg_times_energy, yerr=[lower_errors_energy, upper_errors_energy], fmt='o-', capsize=4)
-plt.xlabel('Energy disorder')
-plt.ylabel('Average Time')
-plt.yscale('log')
-plt.title('Average Time vs Energy Disorder')
-plt.show()
+# #Keep lower error bars strictly positive so they render correctly on a log axis.
+# min_positive = np.finfo(float).tiny
+# lower_errors_energy = np.minimum(sem_times_energy, np.maximum(avg_times_energy - min_positive, 0.0))
+# upper_errors_energy = sem_times_energy
+# print(times_energy)
+# print(scales)
+# plt.figure()
+# plt.errorbar(scales, avg_times_energy, yerr=[lower_errors_energy, upper_errors_energy], fmt='o-', capsize=4)
+# plt.xlabel('Energy disorder')
+# plt.ylabel('Average Time')
+# plt.yscale('log')
+# plt.title('Average Time vs Energy Disorder')
+# plt.show()
 
 # New force-magnitude setup + plot
 # times_force, force_mags = force_magnitude_experiment(KMC_runs = 1000, F_runs = 10, force_steps = 10)
@@ -193,4 +195,4 @@ plt.show()
 # plt.yscale('log')
 # plt.title('Charge Mobility vs Square Root of Force Magnitude')
 # plt.show()
-        
+# endregion
