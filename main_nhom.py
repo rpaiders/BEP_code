@@ -37,16 +37,16 @@ def force(t: float) -> np.ndarray:
 
 G = Lat.Lattice_Head(L = L, Box=Box, noise = noise, en_dis = en_dis, seed = 11, PBC = PBC, p = 1)
 
-
 G2 = KMC_nhom_preprocess(G, force, 1/freq, 100)
 
 
 
-out_e = list(G2.out_edges((1,1,1), data=True))
+node = (0, 1, 0)
+out_e = list(G2.out_edges(node, data=True))
 #print([(u, v) for u, v, _ in out_e])
 first_edge = out_e[0][:2]
 time_grid = G2.edges[first_edge]["time_grid"]
-node = (0, 1, 0)
+
 sum_integral = G2.nodes[node]["node_rate_integral_values"]
 spline_time_grid = np.linspace(time_grid[0], time_grid[-1], 500)
 spline_values = np.asarray(G2.nodes[node]["B_spline"](spline_time_grid), dtype=float)
@@ -81,8 +81,9 @@ for u, v, _ in out_e:
 axes[0].plot(
     time_grid,
     sum_integral,
-    linewidth=2.5,
-    color="black",
+    linewidth=4,
+    color="grey",
+    alpha=0.5,
     label="node_rate_integral_values",
     zorder=2,
 )
@@ -91,7 +92,7 @@ axes[0].plot(
     spline_values,
     linewidth=2,
     color="tab:red",
-    linestyle="--",
+    linestyle=":",
     label="node spline",
     zorder=3,
 )

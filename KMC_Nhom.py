@@ -75,7 +75,8 @@ def KMC_nhom_preprocess(G: nx.Graph, force: Callable[[float], np.ndarray], perio
         
     for node in G.nodes:
         # Sum per-edge cumulative integrals for all outgoing edges of this node.
-        outgoing_edges = G.out_edges(node)
+        outgoing_edges = list(G.out_edges(node))
+        print(len(outgoing_edges))
         node_rate_integral_values = np.zeros_like(t_grid, dtype=float)
         for edge in outgoing_edges:
             node_rate_integral_values += G.edges[edge]["rate_integral_values"]
