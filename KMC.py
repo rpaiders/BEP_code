@@ -1,19 +1,19 @@
 import numpy as np
 
 # Default model parameters used by marcus_rate.
-en_dis = 0.0 #in eV typically in (0, 0.19)
-Lamda = 0.23  #eV (reorganization energy, assumed to be constant between all pairs)
-J_0 = 1.79e-4 #eV^2 already squared, (constant for exponential distance dependence)
-k_B = 8.617333e-5 # ev/K (Boltzman constant)
-planck = 6.582119569e-16 # eV*s (Plancks constant)
-T = 300 # K (temperature)
-a = 1 #unit distance between two nodes (nm)
-q = 1 #unit charge
-pi = np.pi
-denum = 4*Lamda*k_B*T
-prefac = np.sqrt(pi/(k_B*T*Lamda))/planck
-F = np.array([-1.00,0,0])
-F = F * 700**2 * 1E-7
+# en_dis = 0.0 #in eV typically in (0, 0.19)
+# Lamda = 0.23  #eV (reorganization energy, assumed to be constant between all pairs)
+# J_0 = 1.79e-4 #eV^2 already squared, (constant for exponential distance dependence)
+# k_B = 8.617333e-5 # ev/K (Boltzman constant)
+# planck = 6.582119569e-16 # eV*s (Plancks constant)
+# T = 300 # K (temperature)
+# a = 1 #unit distance between two nodes (nm)
+# q = 1 #unit charge
+# pi = np.pi
+# denum = 4*Lamda*k_B*T
+# prefac = np.sqrt(pi/(k_B*T*Lamda))/planck
+# F = np.array([-1.00,0,0])
+# F = F * 700**2 * 1E-7
 
 def marcus_rate(G, edge, J_0, a, Lamda, q, F, prefac, denum):
     """ 
@@ -59,16 +59,16 @@ def rates(G, start, J_0, a, Lamda, q, F, prefac, denum):
              
 def KMC_hom(
     G,
+    J_0: float,
+    a: float,
+    Lamda: float,
+    q: float,
+    F: np.ndarray,
+    prefac: float,
+    denum: float,
     initial: tuple = (0,0,0),
     goal: list = [(0,0,0)],
-    seed: int = 12345,
-    J_0: float = J_0,
-    a: float = a,
-    Lamda: float = Lamda,
-    q: float = q,
-    F: np.ndarray = F,
-    prefac: float = prefac,
-    denum: float = denum,
+    seed: int = 12345
 ):
     assert not initial in goal, "Initial node inside the goal or goal not provided"
     
@@ -76,6 +76,7 @@ def KMC_hom(
     occupied = initial
     path = [occupied]
     kmc_rand = np.random.default_rng(seed)#seed
+    
     while (occupied not in goal):
         w, n = rates(
             G,
@@ -103,23 +104,24 @@ def KMC_hom(
         
         occupied = n[n_index]
         path.append(occupied)
-        print(occupied)
+        # print(occupied)
       
     # print(en_dis)
     # print(w_sum)
     return path, t
 
 def KMC_head(G,
+            Lamda: float,
+            J_0: float,
+            a: float,
+            q: float,
+            F: np.ndarray,
+            prefac: float,
+            denum: float,
             initial: tuple = (0,0,0),
             goal: list = [(0,0,0)],
             seed: int = 12345,
-            Lamda: float = Lamda,
-            J_0: float = J_0,
-            a: float = a,
-            q: float = q,
-            F: np.ndarray = F,
-            prefac: float = prefac,
-            denum: float = denum,
+            
             ):
     """this could potentially have a function for F as a parameter that lets KMC use it
     """

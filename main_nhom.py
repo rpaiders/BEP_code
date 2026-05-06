@@ -12,7 +12,7 @@ from KMC import *
 from KMC_Nhom import *
 
 ### MATERIAL CONSTANTS ###
-en_dis = 0 #in eV typically in (0, 0.19)
+en_dis = 0.0 #in eV typically in (0, 0.19)
 Lamda = 0.23  #eV (reorganization energy, assumed to be constant between all pairs)
 J_0 = 1.79e-4 #eV^2 already squared, (constant for exponential distance dependence)
 k_B = 8.617333e-5 # ev/K (Boltzman constant)
@@ -33,26 +33,25 @@ PBC = True
 freq =  1E11#Hz
 
 def force(t: float) -> np.ndarray:
-    return np.array([0,np.cos(2*pi* freq * t ),0]) * 700**2 * 1E-7
+    return np.array([0,np.cos(2*pi* freq * t ),0]) * 700**2 * 1E-7 *0 
 
-G = Lat.Lattice_Head(L = L, Box=Box, noise = noise, en_dis = en_dis, seed = 11, PBC = PBC, p = 1.5)
+G = Lat.Lattice_Head(L = L, Box=Box, noise = noise, en_dis = en_dis, PBC = PBC, p = 1.5,seed = 12345)
 
 #G2 = KMC_nhom_preprocess(G, force, 1/freq, 100)
 
 nhom_path, nhom_time = nhom_KMC_head(G, initial = (0,0,0), goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])],
          freq = freq,
          force = force,
-         seed = 56785,
+         seed = 12345,
          Lamda = Lamda,
          J_0 = J_0,
          a = a,
          q = q,
          F = F,
          prefac = prefac,
-          denum = denum)
+        denum = denum)
 print(nhom_path, nhom_time)
-
-print("done")
+print("nhom done")
 # node = (1, 1, 0)
 # out_e = list(G2.out_edges(node, data=True))
 # #print([(u, v) for u, v, _ in out_e])

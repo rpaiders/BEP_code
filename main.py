@@ -9,7 +9,6 @@ from mpl_toolkits.mplot3d import Axes3D
 import Lattice as Lat
 import AI_generated_plots_ect as AI_plots
 from KMC import *
-from KMC_Nhom import *
 
 ### MATERIAL CONSTANTS ###
 en_dis = 0.0 #in eV typically in (0, 0.19)
@@ -27,119 +26,122 @@ F = np.array([-1.00,0,0]) #direction of the Field, make sure that it is of unit 
 F = F * 700**2 * 1E-7 #scaled
 #
 L = [8,8,8]
-B = L
+Box = L
 noise = 0 #by what fraction of the unit distance between nodes they are allowed to drift
 PBC = True
 
 G = Lat.Lattice_Head(L = L,
-                Box = L,
+                Box = Box,
                 noise = noise,
                 a = a,
                 en_dis=en_dis,
                 PBC =PBC,
+                p = 1.5,
                 seed = 12345)
 
-# goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
-# KMC_head(G,initial = (0,0,0), goal = goal,
-#          seed = 98765,
-#          Lamda = Lamda,
-#          J_0 = J_0,
-#          a = a,
-#          q = q,
-#          F = F,
-#          prefac = prefac,
-#          denum = denum)
+goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
+hom_path, hom_time =KMC_head(G,initial = (0,0,0), goal = goal,
+         seed = 12345,
+         Lamda = Lamda,
+         J_0 = J_0,
+         a = a,
+         q = q,
+         F = F,
+         prefac = prefac,
+         denum = denum)
 
-def save_experiment_csv(file_name: str, x_values: np.ndarray, times: np.ndarray, x_label: str):
-    with open(file_name, mode = 'w', newline = '') as csv_file:
-        writer = csv.writer(csv_file)
-        writer.writerow(["lattice_run", x_label, "kmc_run", "time"])
+print(hom_path, hom_time)
+print("hom done")
+# def save_experiment_csv(file_name: str, x_values: np.ndarray, times: np.ndarray, x_label: str):
+#     with open(file_name, mode = 'w', newline = '') as csv_file:
+#         writer = csv.writer(csv_file)
+#         writer.writerow(["lattice_run", x_label, "kmc_run", "time"])
 
-        for e in range(times.shape[0]):
-            for k in range(times.shape[1]):
-                for n in range(times.shape[2]):
-                    writer.writerow([e, x_values[k], n, times[e, k, n]])
+#         for e in range(times.shape[0]):
+#             for k in range(times.shape[1]):
+#                 for n in range(times.sshape[2]):
+#                     writer.writerow([e, x_values[k], n, times[e, k, n]])
 
-def energy_disorder_experiment(KMC_runs: int = 1000, EN_runs: int = 10, en_steps: int = 10, csv_file: str = "energy_disorder_results.csv"):
-    global L, B, F
-    F = np.array([0,0,0])
-    L = [8,8,8]
-    B = L
-    goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
-    #print(goal)
-    energy_scales = np.linspace(0.0, 0.19, en_steps + 1)
-    time_all_runs = np.empty((EN_runs + 1, en_steps + 1, KMC_runs), dtype=float)
+# def energy_disorder_experiment(KMC_runs: int = 1000, EN_runs: int = 10, en_steps: int = 10, csv_file: str = "energy_disorder_results.csv"):
+#     global L, B, F
+#     F = np.array([0,0,0])
+#     L = [8,8,8]
+#     B = L
+#     goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
+#     #print(goal)
+#     energy_scales = np.linspace(0.0, 0.19, en_steps + 1)
+#     time_all_runs = np.empty((EN_runs + 1, en_steps + 1, KMC_runs), dtype=float)
 
-    for e in range(0, EN_runs + 1):
-        X, Y, Z, E, _ = Lat.make_lattice(L = L, noise = 0, en_dis = 1, seed = 11)
-        cords, indices = Lat.radix_storage(X,Y,Z)
-        G = Lat.graph_finalizer(cords,indices, E, B, p = 1.5)
+#     for e in range(0, EN_runs + 1):
+#         X, Y, Z, E, _ = Lat.make_lattice(L = L, noise = 0, en_dis = 1, seed = 11)
+#         cords, indices = Lat.radix_storage(X,Y,Z)
+#         G = Lat.graph_finalizer(cords,indices, E, B, p = 1.5)
         
-        for k in range(0, en_steps + 1):
-            en_scale = energy_scales[k]
+#         for k in range(0, en_steps + 1):
+#             en_scale = energy_scales[k]
         
-            print(f"scale {en_scale}")
-            E1 = E * en_scale
-            print(f"average {np.average(E1)}")
-            print(f"std {np.std(E1)}")
-            G = Lat.reassign_graph_energies(G, E1)
+#             print(f"scale {en_scale}")
+#             E1 = E * en_scale
+#             print(f"average {np.average(E1)}")
+#             print(f"std {np.std(E1)}")
+#             G = Lat.reassign_graph_energies(G, E1)
         
-            for n in range(0, KMC_runs):
-                seed = 56785 + 4446 * n
-                path, time = KMC_head(G,initial = (0,0,0), goal = goal,
-                            seed = seed,
-                           Lamda = Lamda,
-                            J_0 = J_0,
-                            a = a,
-                            q = q,
-                            F = F,
-                            prefac = prefac,
-                            denum = denum)
-                time_all_runs[e, k, n] = time
+#             for n in range(0, KMC_runs):
+#                 seed = 56785 + 4446 * n
+#                 path, time = KMC_head(G,initial = (0,0,0), goal = goal,
+#                             seed = seed,
+#                            Lamda = Lamda,
+#                             J_0 = J_0,
+#                             a = a,
+#                             q = q,
+#                             F = F,
+#                             prefac = prefac,
+#                             denum = denum)
+#                 time_all_runs[e, k, n] = time
 
-    if csv_file:
-        save_experiment_csv(csv_file, energy_scales, time_all_runs, "energy_disorder")
+#     if csv_file:
+#         save_experiment_csv(csv_file, energy_scales, time_all_runs, "energy_disorder")
 
-    return time_all_runs, energy_scales
+#     return time_all_runs, energy_scales
 
-def force_magnitude_experiment(KMC_runs: int = 1000, F_runs: int = 10, force_steps: int = 10, csv_file: str = "force_magnitude_results.csv"):
-    global L, B, F
-    L = [8,8,8]
-    B = L
-    goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
-    force_magnitudes = np.linspace(700**2 * 1E-7, 1000**2 * 1E-7, force_steps + 1)
-    force_magnitudes = np.linspace(5 * 1E-2, 10 * 1E-2, force_steps + 1)
-    time_all_runs = np.empty((F_runs + 1, force_steps + 1, KMC_runs), dtype=float)
+# def force_magnitude_experiment(KMC_runs: int = 1000, F_runs: int = 10, force_steps: int = 10, csv_file: str = "force_magnitude_results.csv"):
+#     global L, B, F
+#     L = [8,8,8]
+#     B = L
+#     goal = [(L[0] -1, j, k) for j in range(L[1]) for k in range(L[2])]
+#     force_magnitudes = np.linspace(700**2 * 1E-7, 1000**2 * 1E-7, force_steps + 1)
+#     force_magnitudes = np.linspace(5 * 1E-2, 10 * 1E-2, force_steps + 1)
+#     time_all_runs = np.empty((F_runs + 1, force_steps + 1, KMC_runs), dtype=float)
 
-    for e in range(0, F_runs + 1):
-        X, Y, Z, E, _ = Lat.make_lattice(L = L, noise = 0, en_dis = 0, seed = 11 + e)
-        E = E * k
-        cords, indices = Lat.radix_storage(X,Y,Z)
-        G = Lat.graph_finalizer(cords,indices, E, B, p = 1.5)
+#     for e in range(0, F_runs + 1):
+#         X, Y, Z, E, _ = Lat.make_lattice(L = L, noise = 0, en_dis = 0, seed = 11 + e)
+#         E = E * k
+#         cords, indices = Lat.radix_storage(X,Y,Z)
+#         G = Lat.graph_finalizer(cords,indices, E, B, p = 1.5)
 
-        for k in range(0, force_steps + 1):
-            force_mag = force_magnitudes[k]
-            F = np.array([-1.0, 0.0, 0.0]) * force_mag
+#         for k in range(0, force_steps + 1):
+#             force_mag = force_magnitudes[k]
+#             F = np.array([-1.0, 0.0, 0.0]) * force_mag
 
-            print(f"force magnitude {force_mag}")
+#             print(f"force magnitude {force_mag}")
 
-            for n in range(0, KMC_runs):
-                seed = 56785 + 4446 * n
-                path, time = KMC_head(G,initial = (0,0,0), goal = goal,
-                            seed = seed,
-                           Lamda = Lamda,
-                            J_0 = J_0,
-                            a = a,
-                            q = q,
-                            F = F,
-                            prefac = prefac,
-                            denum = denum)
-                time_all_runs[e, k, n] = time
+#             for n in range(0, KMC_runs):
+#                 seed = 56785 + 4446 * n
+#                 path, time = KMC_head(G,initial = (0,0,0), goal = goal,
+#                             seed = seed,
+#                            Lamda = Lamda,
+#                             J_0 = J_0,
+#                             a = a,
+#                             q = q,
+#                             F = F,
+#                             prefac = prefac,
+#                             denum = denum)
+#                 time_all_runs[e, k, n] = time
 
-    if csv_file:
-        save_experiment_csv(csv_file, force_magnitudes, time_all_runs, "force_magnitude")
+#     if csv_file:
+#         save_experiment_csv(csv_file, force_magnitudes, time_all_runs, "force_magnitude")
 
-    return time_all_runs, force_magnitudes
+#     return time_all_runs, force_magnitudes
 # region Experiment Block
 # Experiment Block#########
 # times_energy, scales = energy_disorder_experiment(KMC_runs = 10, EN_runs = 1, en_steps = 5)
