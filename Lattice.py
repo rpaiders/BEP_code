@@ -64,9 +64,12 @@ def radix_find_neighbours(a, coords, indices, B, p, PBC):
     vectors = []
     #print(f"X value: {x_val}, Up: {upper_bound}, Low: {lower_bound}")
     
-    offsets = np.array([[0,0,0], [0,By,0], [0,-By,0], 
-                    [0,0,Bz], [0,0,-Bz], [0,By,Bz], 
-                    [0,By,-Bz], [0,-By,Bz], [0,-By,-Bz]])
+    if PBC:
+        offsets = np.array([[0,0,0], [0,By,0], [0,-By,0],
+                        [0,0,Bz], [0,0,-Bz], [0,By,Bz],
+                        [0,By,-Bz], [0,-By,Bz], [0,-By,-Bz]])
+    else:
+        offsets = np.array([[0,0,0]])
 
     for id in range(lower_bound, upper_bound):
         if id == idx:
@@ -95,10 +98,10 @@ def graph_finalizer(coords: np.ndarray,
         
     for uniq in indices:
         
-        neighbours, vectors = radix_find_neighbours(uniq, coords, indices,B, p, True)
-        if uniq == (0,0,0):
-            print(f"nr of Neighbours of {uniq} is {len(neighbours)}")
-            print(neighbours)
+        neighbours, vectors = radix_find_neighbours(uniq, coords, indices,B, p, PBC)
+        # if uniq == (0,0,0):
+        #     print(f"nr of Neighbours of {uniq} is {len(neighbours)}")
+        #     print(neighbours)
         for i, n in enumerate(neighbours):
             dE = E[uniq[0], uniq[1], uniq[2]] - E[n[0], n[1], n[2]]
             v = vectors[i]
@@ -134,10 +137,10 @@ def Lattice_Head(L: list = [1,1,1],
     the distance between them, and the energy difference between them respectively.
     """
     
-    assert PBC, "For now there is only an implimetation with the PBC"
     assert a == 1, "For now the unit distance \"a\" between molecules is always assumed to be 1"
 
     X, Y, Z, E, _ =  make_lattice(L, noise = noise, en_dis = en_dis, seed=seed)
     coords, indices = radix_storage(X,Y,Z)
-    G = graph_finalizer(coords, indices, E, Box, True, p=p)
+    G = graph_finalizer(coords, indices, E, Box, PBC=PBC, p=p)
     return G
+

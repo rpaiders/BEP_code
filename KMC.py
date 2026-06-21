@@ -73,8 +73,10 @@ def KMC_hom(
     assert not initial in goal, "Initial node inside the goal or goal not provided"
     
     t = 0
+    times = [0]
     occupied = initial
     path = [occupied]
+    directions = []
     kmc_rand = np.random.default_rng(seed)#seed
     
     while (occupied not in goal):
@@ -93,22 +95,31 @@ def KMC_hom(
         w_sum = np.sum(w)
         
         u1 = kmc_rand.uniform(0,1)
+        #print(f"random1: {u1}")
         
         wait_time = np.log(1/u1)/w_sum
         t = t + wait_time
         
+        #print(f"wait time: {wait_time}")
+        #print(f"system time: {t}")
+        
         u2 = kmc_rand.uniform(0,1)
+        #print(f"random2: {u2}")
+        #print(f"rate choices: {w}")
         w = np.cumsum(w)/w_sum
         
         n_index = np.searchsorted(w, u2)
         
+        jump_direction = np.array(n[n_index]) - np.array(occupied)
+        directions.append(jump_direction)
         occupied = n[n_index]
         path.append(occupied)
+        times.append(t)
         # print(occupied)
       
     # print(en_dis)
     # print(w_sum)
-    return path, t
+    return path, t, times, directions
 
 def KMC_head(G,
             Lamda: float,
